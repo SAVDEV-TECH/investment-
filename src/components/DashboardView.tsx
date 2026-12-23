@@ -211,6 +211,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   }, [profile, user]);
 
+  const chartData = React.useMemo(() => {
+    const sorted = [...transactions]
+      .filter((t) => t.status === 'Completed')
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    let runningEquity = 0;
+    const pts: { label: string; equity: number }[] = [{ label: 'Open', equity: 0 }];
+    for (const t of sorted) {
+      if (t.type === 'deposit' || t.type === 'profit_payout' || t.type === 'referral_bonus') {
+        runningEquity += t.amount;
+      } else if (t.type === 'withdrawal') {
+        runningEquity = Math.max(0, runningEquity - t.amount);
+      }
+      pts.push({
+        label: new Date(t.createdAt).toLocaleDateString('en-NG', {
+          month: 'short',
+          day: 'numeric',
+        }),
+        equity: runningEquity,
+      });
+    }
+    if (pts.length === 1) {
+      pts.push({
+        label: 'Now',
+        equity: (wallet?.availableBalance || 0) + (wallet?.totalInvested || 0),
+      });
+    }
+    return pts;
+  }, [transactions, wallet]);
+
+  const filteredTransactions = React.useMemo(() => {
+    return transactions.filter((tx) => {
+      if (txFilter !== 'all' && tx.type !== txFilter) return false;
+      if (txSearch.trim()) {
+        const q = txSearch.toLowerCase();
+        return (
+          tx.reference.toLowerCase().includes(q) ||
+          tx.description.toLowerCase().includes(q) ||
+          tx.type.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [transactions, txFilter, txSearch]);
+
   if (!user) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
@@ -272,50 +316,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       // ignore clipboard errors
     }
   };
-
-  const chartData = React.useMemo(() => {
-    const sorted = [...transactions]
-      .filter((t) => t.status === 'Completed')
-      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    let runningEquity = 0;
-    const pts: { label: string; equity: number }[] = [{ label: 'Open', equity: 0 }];
-    for (const t of sorted) {
-      if (t.type === 'deposit' || t.type === 'profit_payout' || t.type === 'referral_bonus') {
-        runningEquity += t.amount;
-      } else if (t.type === 'withdrawal') {
-        runningEquity = Math.max(0, runningEquity - t.amount);
-      }
-      pts.push({
-        label: new Date(t.createdAt).toLocaleDateString('en-NG', {
-          month: 'short',
-          day: 'numeric',
-        }),
-        equity: runningEquity,
-      });
-    }
-    if (pts.length === 1) {
-      pts.push({
-        label: 'Now',
-        equity: (wallet?.availableBalance || 0) + (wallet?.totalInvested || 0),
-      });
-    }
-    return pts;
-  }, [transactions, wallet]);
-
-  const filteredTransactions = React.useMemo(() => {
-    return transactions.filter((tx) => {
-      if (txFilter !== 'all' && tx.type !== txFilter) return false;
-      if (txSearch.trim()) {
-        const q = txSearch.toLowerCase();
-        return (
-          tx.reference.toLowerCase().includes(q) ||
-          tx.description.toLowerCase().includes(q) ||
-          tx.type.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [transactions, txFilter, txSearch]);
 
   const handleWithdrawalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

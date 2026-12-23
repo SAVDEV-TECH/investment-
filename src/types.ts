@@ -212,7 +212,7 @@ export interface AdminOverviewData {
   packages: InvestmentPackage[];
 }
 
-export type AppView = 'landing' | 'dashboard' | 'admin';
+export type AppView = 'landing' | 'packages' | 'about' | 'dashboard' | 'admin';
 export type DashboardTab =
   | 'overview'
   | 'packages'

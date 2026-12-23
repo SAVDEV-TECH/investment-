@@ -40,24 +40,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const navigateSection = (sectionId: string) => {
+  const go = (target: AppView) => {
     setMobileOpen(false);
-    if (view !== 'landing') {
-      onChangeView('landing');
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-    }
+    setNotifOpen(false);
+    onChangeView(target);
   };
+
+  const navLinkClass = (target: AppView) =>
+    `text-sm font-semibold transition ${
+      view === target
+        ? 'text-[#f3d77c]'
+        : 'text-slate-300 hover:text-[#e7c867]'
+    }`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-emerald-900/60 bg-[#06110d]/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <button
           type="button"
-          onClick={() => onChangeView('landing')}
+          onClick={() => go('landing')}
           className="flex items-center gap-3 text-left focus:outline-none"
         >
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-gradient-to-br from-[#133326] to-[#081711] shadow-lg shadow-emerald-950/60">
@@ -75,32 +76,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         <nav className="hidden items-center gap-7 lg:flex">
-          <button
-            type="button"
-            onClick={() => navigateSection('packages')}
-            className="text-sm font-medium text-slate-300 transition hover:text-[#e7c867]"
-          >
+          <button type="button" onClick={() => go('landing')} className={navLinkClass('landing')}>
+            Home
+          </button>
+          <button type="button" onClick={() => go('packages')} className={navLinkClass('packages')}>
             Packages
           </button>
-          <button
-            type="button"
-            onClick={() => navigateSection('calculator')}
-            className="text-sm font-medium text-slate-300 transition hover:text-[#e7c867]"
-          >
-            Calculator
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateSection('referral-program')}
-            className="text-sm font-medium text-slate-300 transition hover:text-[#e7c867]"
-          >
-            Referral Bonus
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateSection('about')}
-            className="text-sm font-medium text-slate-300 transition hover:text-[#e7c867]"
-          >
+          <button type="button" onClick={() => go('about')} className={navLinkClass('about')}>
             About Us
           </button>
         </nav>
@@ -109,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {isAdmin && (
             <button
               type="button"
-              onClick={() => onChangeView(view === 'admin' ? 'dashboard' : 'admin')}
+              onClick={() => go(view === 'admin' ? 'dashboard' : 'admin')}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 view === 'admin'
                   ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
@@ -123,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={() => onChangeView(view === 'dashboard' ? 'landing' : 'dashboard')}
+            onClick={() => go(view === 'dashboard' ? 'landing' : 'dashboard')}
             className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
               view === 'dashboard'
                 ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#f3d77c]'
@@ -131,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <LayoutDashboard className="h-4 w-4" />
-            {view === 'dashboard' ? 'Home' : 'Investor Portal'}
+            Investor Portal
           </button>
 
           {user && (
@@ -258,40 +240,36 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => navigateSection('packages')}
-              className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-200 hover:bg-emerald-950"
+              onClick={() => go('landing')}
+              className={`rounded-lg px-3 py-2 text-left text-sm font-semibold ${
+                view === 'landing' ? 'bg-emerald-950 text-[#f3d77c]' : 'text-slate-200 hover:bg-emerald-950'
+              }`}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => go('packages')}
+              className={`rounded-lg px-3 py-2 text-left text-sm font-semibold ${
+                view === 'packages' ? 'bg-emerald-950 text-[#f3d77c]' : 'text-slate-200 hover:bg-emerald-950'
+              }`}
             >
               Investment Packages
             </button>
             <button
               type="button"
-              onClick={() => navigateSection('calculator')}
-              className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-200 hover:bg-emerald-950"
+              onClick={() => go('about')}
+              className={`rounded-lg px-3 py-2 text-left text-sm font-semibold ${
+                view === 'about' ? 'bg-emerald-950 text-[#f3d77c]' : 'text-slate-200 hover:bg-emerald-950'
+              }`}
             >
-              Return & Referral Calculator
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateSection('referral-program')}
-              className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-200 hover:bg-emerald-950"
-            >
-              Referral Bonus (5%)
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateSection('about')}
-              className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-200 hover:bg-emerald-950"
-            >
-              About Vantex Capital
+              About Us
             </button>
             <div className="my-2 border-t border-emerald-900/70" />
             {isAdmin && (
               <button
                 type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onChangeView('admin');
-                }}
+                onClick={() => go('admin')}
                 className="flex items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2.5 text-sm font-bold text-amber-200"
               >
                 <Shield className="h-4 w-4" />
@@ -300,14 +278,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
             <button
               type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onChangeView(view === 'dashboard' ? 'landing' : 'dashboard');
-              }}
+              onClick={() => go('dashboard')}
               className="flex items-center justify-center gap-2 rounded-xl border border-emerald-800 bg-emerald-950/70 px-4 py-2.5 text-sm font-semibold text-white"
             >
               <LayoutDashboard className="h-4 w-4 text-[#d4af37]" />
-              {view === 'dashboard' ? 'Back to Home' : 'Open Investor Portal'}
+              Open Investor Portal
             </button>
             {user ? (
               <button

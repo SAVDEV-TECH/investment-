@@ -99,7 +99,10 @@ flowchart LR
 | `src/types.ts` | TypeScript interfaces, Nigerian banks list, KYC ID types, and `₦` Naira formatting utilities |
 | `src/components/MarketTicker.tsx` | Live crypto & FX market ticker bar (`BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `USDT/NGN`) |
 | `src/components/Navbar.tsx` | Sticky header, Notification Center bell dropdown, Admin Back-Office button (admin-only), Investor Portal switcher, and Google Auth menu |
-| `src/components/LandingView.tsx` | Public landing page: Hero, Value Pillars, Investment Packages, Interactive Return & Referral Calculator, 5% Referral Bonus Program, About Vantex Capital (Story, Mission, Vision, Core Values, Founder's Message), and Risk Disclosure Footer |
+| `src/components/LandingView.tsx` | Public Home page (`/`): Hero, Value Pillars, quick navigation cards to Packages & About Us, and 5% Referral Bonus Program |
+| `src/components/PackagesPage.tsx` | Dedicated Investment Packages page (`/packages`): Horizon filter pills (30/60/90-day), full 6-tier package grid, and interactive Return & Referral Estimator |
+| `src/components/AboutPage.tsx` | Dedicated About Us page (`/about`): Company Story (Est. 2018, New Zealand), Mission, Vision, 5 Core Values, and Founder's Message from Smith Jones |
+| `src/components/Footer.tsx` | Shared multi-page Footer with institutional Risk Disclosure |
 | `src/components/DashboardView.tsx` | Authenticated Investor Portal with 8 tabs: Overview, Packages, Referrals, Ledger, Withdraw, KYC Verify, Support, and Profile & Bank |
 | `src/components/AdminConsoleView.tsx` | Private Operations Back-Office for `savde388@gmail.com` (Executive KPIs, Deposits, Withdrawals, Investors + Direct Credit, Active Positions + Cycle Distribution, KYC Queue, Support Desk, Packages) |
 | `src/components/DepositModal.tsx` | Bank Transfer / Gateway funding request modal |

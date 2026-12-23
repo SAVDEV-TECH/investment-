@@ -41,6 +41,8 @@ import {
 import { MarketTicker } from './components/MarketTicker';
 import { Navbar } from './components/Navbar';
 import { LandingView } from './components/LandingView';
+import { PackagesPage } from './components/PackagesPage';
+import { AboutPage } from './components/AboutPage';
 import { DashboardView } from './components/DashboardView';
 import { AdminConsoleView } from './components/AdminConsoleView';
 import { InvestModal } from './components/InvestModal';
@@ -58,12 +60,36 @@ const POPUP_FALLBACK_CODES = new Set([
   'auth/unauthorized-domain',
 ]);
 
+function pathToView(pathname: string): AppView {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/packages') return 'packages';
+  if (clean === '/about') return 'about';
+  if (clean === '/dashboard' || clean === '/portal') return 'dashboard';
+  if (clean === '/admin') return 'admin';
+  return 'landing';
+}
+
+function viewToPath(view: AppView): string {
+  switch (view) {
+    case 'packages':
+      return '/packages';
+    case 'about':
+      return '/about';
+    case 'dashboard':
+      return '/dashboard';
+    case 'admin':
+      return '/admin';
+    default:
+      return '/';
+  }
+}
+
 export function App() {
   const [user, setUser] = React.useState<User | null>(null);
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [signingIn, setSigningIn] = React.useState(false);
   const [showBrowserFallback, setShowBrowserFallback] = React.useState(false);
-  const [view, setView] = React.useState<AppView>('landing');
+  const [view, setView] = React.useState<AppView>(() => pathToView(window.location.pathname));
   const [dashboardTab, setDashboardTab] = React.useState<DashboardTab>('overview');
 
   const [marketItems, setMarketItems] = React.useState<MarketTickerItem[]>([]);
@@ -92,6 +118,25 @@ export function App() {
     const ref = (params.get('ref') || '').trim().toUpperCase();
     return /^VTX-[A-Z0-9]{6,10}$/.test(ref) ? ref : '';
   });
+
+  const navigate = React.useCallback((nextView: AppView) => {
+    setView(nextView);
+    const nextPath = viewToPath(nextView);
+    const search = window.location.search;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', `${nextPath}${search}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  React.useEffect(() => {
+    const onPopState = () => {
+      setView(pathToView(window.location.pathname));
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const notify = React.useCallback((type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -340,7 +385,7 @@ export function App() {
 
   const handleSignOut = async () => {
     await signOutInvestor();
-    setView('landing');
+    navigate('landing');
     notify('success', 'You have signed out.');
   };
 
@@ -348,7 +393,7 @@ export function App() {
     if (!auth.currentUser) {
       const signed = await handleSignIn();
       if (!signed) return;
-      setView('dashboard');
+      navigate('dashboard');
     }
     setSelectedPackage(pkg);
   };
@@ -378,8 +423,8 @@ export function App() {
         body: { packageId, amount },
       }
     );
-    setView('dashboard');
     setDashboardTab('overview');
+    navigate('dashboard');
     const bonusNote =
       res.referralBonusTriggered > 0
         ? ` Referrer earned ${formatNairaCompact(res.referralBonusTriggered)} bonus!`
@@ -479,6 +524,16 @@ export function App() {
     }
   };
 
+  const openDashboardOverview = () => {
+    setDashboardTab('overview');
+    navigate('dashboard');
+  };
+
+  const openDashboardReferrals = () => {
+    setDashboardTab('referrals');
+    navigate('dashboard');
+  };
+
   return (
     <div className="min-h-screen bg-[#06110d] text-slate-100">
       <MarketTicker items={marketItems} source={marketSource} />
@@ -487,7 +542,7 @@ export function App() {
         isAdmin={isAdmin}
         view={view}
         notifications={notifications}
-        onChangeView={setView}
+        onChangeView={navigate}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         onMarkNotificationsRead={handleMarkNotificationsRead}
@@ -520,22 +575,22 @@ export function App() {
       <main>
         {view === 'admin' && isAdmin ? (
           <AdminConsoleView onNotify={notify} onPackagesChanged={loadPackages} />
-        ) : view === 'landing' ? (
-          <LandingView
+        ) : view === 'packages' ? (
+          <PackagesPage
             packages={packages}
             loadingPackages={loadingPackages}
-            isSignedIn={Boolean(user)}
             onSelectPackage={handleSelectPackage}
-            onOpenDashboard={() => {
-              setView('dashboard');
-              setDashboardTab('overview');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onOpenReferrals={() => {
-              setView('dashboard');
-              setDashboardTab('referrals');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onNavigate={navigate}
+            onOpenReferrals={openDashboardReferrals}
+          />
+        ) : view === 'about' ? (
+          <AboutPage onNavigate={navigate} />
+        ) : view === 'landing' ? (
+          <LandingView
+            isSignedIn={Boolean(user)}
+            onNavigate={navigate}
+            onOpenDashboard={openDashboardOverview}
+            onOpenReferrals={openDashboardReferrals}
           />
         ) : (
           <DashboardView

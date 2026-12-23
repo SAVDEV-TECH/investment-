@@ -2,7 +2,8 @@
 
 Cryptocurrency & financial trading investment platform with an authenticated Investor Portal, 5% Referral Bonus Program, KYC Verification, Live Market Ticker, Support Desk, and private Admin Operations Back-Office.
 
-**Live URL:** https://vantex-invest.cloud.run
+**Live URL:** https://vantex-invest.cloud.run  
+**Full Documentation:** See [DOCUMENTATION.md](./DOCUMENTATION.md) for the complete architecture, chronological build log, database schema, API reference, security rules matrix, and operations runbook.
 
 ## Features
 

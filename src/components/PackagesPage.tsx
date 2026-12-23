@@ -204,6 +204,50 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
           *Target monthly percentages represent variable strategy benchmarks. Cryptocurrency and
           financial market investments carry risk and returns are not guaranteed.
         </p>
+
+        {/* Weekly Withdrawal Schedule */}
+        <div className="mt-12 rounded-3xl border border-emerald-900/80 bg-gradient-to-r from-[#0d2118] via-[#0b1b15] to-[#081510] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-300 uppercase">
+                Weekly Settlement Calendar
+              </span>
+              <h2 className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
+                4 Weekly Withdrawal Windows Every Month
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+                Portfolio performance distributions are credited weekly to your Available Balance
+                and can be withdrawn directly to your registered Naira bank account across four
+                settlement cycles each month.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard')}
+              className="shrink-0 rounded-xl border border-[#d4af37]/50 bg-[#d4af37]/10 px-4 py-2.5 text-xs font-bold text-[#f3d77c] transition hover:bg-[#d4af37]/20"
+            >
+              View Schedule in Portal
+            </button>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { week: 'Week 1', label: 'Cycle 1 Settlement', detail: 'Variable trading return credited to wallet' },
+              { week: 'Week 2', label: 'Cycle 2 Settlement', detail: 'Open weekly withdrawal window to registered bank' },
+              { week: 'Week 3', label: 'Cycle 3 Settlement', detail: 'Variable trading return credited to wallet' },
+              { week: 'Week 4', label: 'Cycle 4 & Maturity', detail: 'Final monthly cycle settlement (+ principal on maturity)' },
+            ].map((item) => (
+              <div
+                key={item.week}
+                className="rounded-2xl border border-emerald-900/70 bg-[#07130e] p-4"
+              >
+                <p className="font-mono-num text-xs font-bold text-[#f3d77c]">{item.week}</p>
+                <p className="mt-1 text-sm font-bold text-white">{item.label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Interactive Return & Referral Estimator */}

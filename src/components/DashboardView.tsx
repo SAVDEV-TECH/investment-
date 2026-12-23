@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Building2,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
@@ -758,6 +759,71 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               )}
             </div>
           </div>
+
+          {/* Weekly Withdrawal Schedule Card */}
+          <div className="rounded-2xl border border-emerald-900/80 bg-[#0b1b15] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="rounded-xl bg-[#d4af37]/15 p-2 text-[#f3d77c]">
+                  <Calendar className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Weekly Withdrawal Schedule</h3>
+                  <p className="text-xs text-slate-400">
+                    4 weekly settlement windows per month · Variable trading returns credited to
+                    your Available Balance
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onChangeTab('withdraw')}
+                className="rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/10 px-3.5 py-2 text-xs font-bold text-[#f3d77c] hover:bg-[#d4af37]/20"
+              >
+                Request Weekly Withdrawal
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((wk) => {
+                const currentWeek = Math.min(4, Math.ceil(new Date().getDate() / 7));
+                const isCurrent = wk === currentWeek;
+                const isPast = wk < currentWeek;
+                return (
+                  <div
+                    key={wk}
+                    className={`rounded-xl border p-3.5 ${
+                      isCurrent
+                        ? 'border-[#d4af37]/60 bg-[#d4af37]/10'
+                        : 'border-emerald-900/70 bg-[#07130e]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-num text-xs font-bold text-white">
+                        Week {wk} Window
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          isCurrent
+                            ? 'bg-[#d4af37] text-[#06110d]'
+                            : isPast
+                              ? 'bg-emerald-500/15 text-emerald-300'
+                              : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {isCurrent ? 'Current' : isPast ? 'Settled' : 'Upcoming'}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-slate-400">
+                      {wk === 4
+                        ? 'Monthly closing distribution & matured principal release'
+                        : 'Weekly variable return settlement & bank payout window'}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1137,15 +1203,64 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* WITHDRAWAL TAB */}
       {activeTab === 'withdraw' && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-emerald-900/80 bg-[#0b1b15] p-6 lg:col-span-5">
-            <h2 className="text-lg font-bold text-white">Withdrawal Request</h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Available Balance:{' '}
-              <strong className="font-mono-num text-emerald-400">
-                {formatNaira(wallet?.availableBalance || 0)}
-              </strong>
-            </p>
+        <div className="mt-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-800/80 bg-gradient-to-r from-[#0e221a] to-[#081510] p-5">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-[#d4af37]/15 p-2.5 text-[#f3d77c]">
+                <Calendar className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold tracking-wider text-emerald-400 uppercase">
+                  Weekly Withdrawal Schedule · Week {Math.min(4, Math.ceil(new Date().getDate() / 7))} of 4
+                </p>
+                <p className="mt-0.5 text-sm font-bold text-white">
+                  Weekly Bank Payout Window Open
+                </p>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  Request weekly withdrawals from your Available Balance directly to your registered
+                  Naira bank account (minimum ₦5,000).
+                </p>
+              </div>
+            </div>
+            {profile?.accountNumber ? (
+              <div className="flex items-center gap-3 rounded-xl border border-emerald-900 bg-[#07130e] px-4 py-2.5 text-xs">
+                <div>
+                  <p className="text-[10px] font-semibold text-emerald-400 uppercase">
+                    Registered Payout Bank
+                  </p>
+                  <p className="font-bold text-white">{profile.bankName}</p>
+                  <p className="font-mono-num text-[11px] text-slate-300">
+                    {profile.accountName} · {profile.accountNumber}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onChangeTab('profile')}
+                  className="rounded-lg border border-emerald-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-[#d4af37] hover:text-white"
+                >
+                  Edit
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onChangeTab('profile')}
+                className="rounded-xl bg-[#d4af37] px-4 py-2 text-xs font-bold text-[#06110d]"
+              >
+                Register Bank Details
+              </button>
+            )}
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-2xl border border-emerald-900/80 bg-[#0b1b15] p-6 lg:col-span-5">
+              <h2 className="text-lg font-bold text-white">Weekly Withdrawal Request</h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Available Balance:{' '}
+                <strong className="font-mono-num text-emerald-400">
+                  {formatNaira(wallet?.availableBalance || 0)}
+                </strong>
+              </p>
 
             <form onSubmit={handleWithdrawalSubmit} className="mt-5 space-y-4">
               <div>
@@ -1275,6 +1390,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 ))}
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

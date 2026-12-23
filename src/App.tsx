@@ -47,6 +47,7 @@ import { DashboardView } from './components/DashboardView';
 import { AdminConsoleView } from './components/AdminConsoleView';
 import { InvestModal } from './components/InvestModal';
 import { DepositModal } from './components/DepositModal';
+import { OnboardingModal } from './components/OnboardingModal';
 
 interface ToastState {
   type: 'success' | 'error';
@@ -100,6 +101,8 @@ export function App() {
 
   const [wallet, setWallet] = React.useState<Wallet | null>(null);
   const [profile, setProfile] = React.useState<InvestorProfile | null>(null);
+  const [profileLoaded, setProfileLoaded] = React.useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
   const [kyc, setKyc] = React.useState<KycRecord | null>(null);
   const [deposits, setDeposits] = React.useState<DepositRecord[]>([]);
   const [investments, setInvestments] = React.useState<ActiveInvestment[]>([]);
@@ -210,6 +213,8 @@ export function App() {
         setIsAdmin(false);
         setWallet(null);
         setProfile(null);
+        setProfileLoaded(false);
+        setOnboardingDismissed(false);
         setKyc(null);
         setDeposits([]);
         setInvestments([]);
@@ -220,6 +225,8 @@ export function App() {
         setSupportTickets([]);
         return;
       }
+
+      setProfileLoaded(false);
 
       apiRequest<{ wallet: Wallet; isAdmin?: boolean }>('/api/wallet/init', {
         method: 'POST',
@@ -245,7 +252,10 @@ export function App() {
       unsubs.push(
         onSnapshot(
           doc(db, 'investors', uid),
-          (snap) => setProfile(snap.exists() ? (snap.data() as InvestorProfile) : null),
+          (snap) => {
+            setProfile(snap.exists() ? (snap.data() as InvestorProfile) : null);
+            setProfileLoaded(true);
+          },
           (err) => handleFirestoreError(err, OperationType.GET, `investors/${uid}`)
         )
       );
@@ -635,6 +645,42 @@ export function App() {
         defaultBank={profile?.bankName}
         onClose={() => setDepositModalOpen(false)}
         onSubmitDeposit={handleSubmitDeposit}
+      />
+
+      <OnboardingModal
+        open={Boolean(
+          user &&
+            profileLoaded &&
+            !profile?.accountNumber &&
+            !onboardingDismissed &&
+            view !== 'admin'
+        )}
+        defaultName={profile?.fullName || user?.displayName || ''}
+        email={user?.email || ''}
+        defaultReferralCode={pendingRefCode}
+        alreadyReferred={Boolean(wallet?.referredByCode)}
+        onSkip={() => setOnboardingDismissed(true)}
+        onComplete={async (data) => {
+          await handleSaveProfile({
+            fullName: data.fullName,
+            phone: data.phone,
+            country: data.country,
+            bankName: data.bankName,
+            accountName: data.accountName,
+            accountNumber: data.accountNumber,
+          });
+          if (data.referralCode && !wallet?.referredByCode) {
+            try {
+              await handleApplyReferralCode(data.referralCode);
+            } catch (err) {
+              notify(
+                'error',
+                err instanceof Error ? err.message : 'Profile saved, but referral code could not be applied.'
+              );
+            }
+          }
+          setOnboardingDismissed(true);
+        }}
       />
 
       {toast && (

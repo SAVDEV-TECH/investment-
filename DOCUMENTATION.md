@@ -107,6 +107,7 @@ flowchart LR
 | `src/components/AdminConsoleView.tsx` | Private Operations Back-Office for `savde388@gmail.com` (Executive KPIs, Deposits, Withdrawals, Investors + Direct Credit, Active Positions + Cycle Distribution, KYC Queue, Support Desk, Packages) |
 | `src/components/DepositModal.tsx` | Bank Transfer / Gateway funding request modal |
 | `src/components/InvestModal.tsx` | Package activation modal with live balance check and return estimates |
+| `src/components/OnboardingModal.tsx` | Guided post-sign-in registration modal capturing investor contact & payout bank details (plus optional referral code) |
 | `firebase-blueprint.json` | Canonical JSON schema documenting all 11 Firestore collections |
 | `firestore.rules` | Audited (5/5) Cloud Firestore Security Rules |
 | `firebase-applet-config.json` | Firebase Web App public client SDK config and `firestoreDatabaseId` |

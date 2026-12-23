@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #06110d;
+    color: #f1f5f9;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #f7e49e 0%, #d4af37 50%, #b58d24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-button {
+  background: linear-gradient(135deg, #e7c867 0%, #d4af37 55%, #b88e1f 100%);
+  color: #06110d;
+}
+
+.gold-button:hover {
+  background: linear-gradient(135deg, #f3d77c 0%, #dfbb42 55%, #c79c26 100%);
+}
+
+.emerald-glow {
+  background: radial-gradient(600px circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 70%);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06110d;
+}
+::-webkit-scrollbar-thumb {
+  background: #173428;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #23503d;
+}

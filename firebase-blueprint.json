@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "Package": {
+      "title": "Investment Package",
+      "description": "Investment package tier available on Vantex Capital",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "minAmount": { "type": "number" },
+        "maxAmount": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "estMonthlyRateMin": { "type": "number" },
+        "estMonthlyRateMax": { "type": "number" },
+        "payoutFrequency": { "type": "string", "maxLength": 60 },
+        "badge": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "features": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["slug", "name", "minAmount", "maxAmount", "durationDays", "estMonthlyRateMin", "estMonthlyRateMax", "payoutFrequency", "sortOrder", "active"]
+    },
+    "InvestorProfile": {
+      "title": "Investor Profile",
+      "description": "Authenticated investor contact and bank payout details",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30, "pattern": "^[0-9+()\\s-]{0,30}$" },
+        "country": { "type": "string", "maxLength": 80 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{0,20}$" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "KycVerification": {
+      "title": "KYC Verification",
+      "description": "Server-managed identity verification submission and review status",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "idType": { "type": "string", "maxLength": 60 },
+        "idNumber": { "type": "string", "maxLength": 60 },
+        "country": { "type": "string", "maxLength": 80 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 24 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "fullName", "email", "idType", "idNumber", "country", "status", "submittedAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Investor Wallet",
+      "description": "Server-managed investor balances, totals, and referral identity",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "availableBalance": { "type": "number" },
+        "totalInvested": { "type": "number" },
+        "profitSummary": { "type": "number" },
+        "referralBonusTotal": { "type": "number" },
+        "referralCount": { "type": "number" },
+        "withdrawalCount": { "type": "number" },
+        "referralCode": { "type": "string", "maxLength": 24, "pattern": "^VTX-[A-Z0-9]{6,10}$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "referralBonusPaid": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "availableBalance", "totalInvested", "profitSummary", "referralBonusTotal", "referralCount", "withdrawalCount", "referralCode", "createdAt", "updatedAt"]
+    },
+    "DepositRequest": {
+      "title": "Deposit Funding Request",
+      "description": "Server-managed investor funding request awaiting operations approval",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "investorName": { "type": "string", "maxLength": 120 },
+        "investorEmail": { "type": "string", "maxLength": 160 },
+        "reference": { "type": "string", "maxLength": 40 },
+        "transactionId": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "senderBank": { "type": "string", "maxLength": 100 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "paymentReference": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "maxLength": 24 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "reference", "amount", "paymentMethod", "senderBank", "senderName", "paymentReference", "status", "createdAt", "updatedAt"]
+    },
+    "Investment": {
+      "title": "Active Investment",
+      "description": "Server-managed investment position created by an investor",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "investorName": { "type": "string", "maxLength": 120 },
+        "investorEmail": { "type": "string", "maxLength": 160 },
+        "packageId": { "type": "string", "maxLength": 60 },
+        "packageName": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "estMonthlyRate": { "type": "number" },
+        "accruedReturn": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "cyclesPaid": { "type": "number" },
+        "totalCycles": { "type": "number" },
+        "status": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "packageId", "packageName", "amount", "estMonthlyRate", "accruedReturn", "durationDays", "cyclesPaid", "totalCycles", "status", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction Record",
+      "description": "Server-managed ledger entry for deposits, investments, payouts, referral bonuses, and withdrawals",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 40 },
+        "type": { "type": "string", "maxLength": 30 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 30 },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "reference", "type", "amount", "status", "description", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "Withdrawal Request",
+      "description": "Server-managed investor bank withdrawal request",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "investorName": { "type": "string", "maxLength": 120 },
+        "investorEmail": { "type": "string", "maxLength": 160 },
+        "reference": { "type": "string", "maxLength": 40 },
+        "transactionId": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 30 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "reference", "amount", "bankName", "accountName", "accountNumber", "status", "createdAt"]
+    },
+    "Referral": {
+      "title": "Referral Bonus Record",
+      "description": "Server-managed record tracking a referred investor and bonus earned",
+      "type": "object",
+      "properties": {
+        "referrerId": { "type": "string", "maxLength": 128 },
+        "referredUserId": { "type": "string", "maxLength": 128 },
+        "referredLabel": { "type": "string", "maxLength": 120 },
+        "referralCodeUsed": { "type": "string", "maxLength": 24 },
+        "bonusRate": { "type": "number" },
+        "bonusAmount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["referrerId", "referredUserId", "referredLabel", "referralCodeUsed", "bonusRate", "bonusAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Investor Notification",
+      "description": "Server-generated in-app alert for deposits, payouts, referrals, KYC, withdrawals, and support replies",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 320 },
+        "category": { "type": "string", "maxLength": 32 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "title", "message", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Server-managed investor support inquiry and operations desk reply",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "investorName": { "type": "string", "maxLength": 120 },
+        "investorEmail": { "type": "string", "maxLength": 160 },
+        "ticketRef": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "maxLength": 24 },
+        "adminReply": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "ticketRef", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/packages/{packageId}": {
+      "schema": "Package",
+      "description": "Server-managed catalog of Vantex Capital investment packages"
+    },
+    "/investors/{uid}": {
+      "schema": "InvestorProfile",
+      "description": "Investor contact and payout bank details editable by the authenticated owner"
+    },
+    "/kyc_verifications/{uid}": {
+      "schema": "KycVerification",
+      "description": "Server-managed KYC identity submissions readable by owner and operations admin"
+    },
+    "/wallets/{uid}": {
+      "schema": "Wallet",
+      "description": "Server-managed balances, investment totals, and referral code readable by owner and operations admin"
+    },
+    "/deposits/{depositId}": {
+      "schema": "DepositRequest",
+      "description": "Server-managed bank transfer funding requests readable by owner and operations admin"
+    },
+    "/investments/{investmentId}": {
+      "schema": "Investment",
+      "description": "Server-managed active and completed investment positions readable by owner and operations admin"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Server-managed financial ledger entries readable by owner and operations admin"
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": "WithdrawalRequest",
+      "description": "Server-managed withdrawal requests readable by owner and operations admin"
+    },
+    "/referrals/{referralId}": {
+      "schema": "Referral",
+      "description": "Server-managed referral tracking and bonus awards readable by referrer, referred user, or admin"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Server-managed in-app notifications readable only by owner"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Server-managed investor support tickets readable by owner and operations admin"
+    }
+  }
+}
